@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+
+{% block title %}Dashboard | Sales Analytics{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Header -->
+<div class="container-fluid">
+
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="dashboard-title">Sales Dashboard</h1>
+            <p class="dashboard-subtitle">
+                Monitor revenue, sales performance and business growth.
+            </p>
+        </div>
+
+        <div class="col-md-4 text-md-end">
+            <span class="date-label me-2" id="currentDate">Dashboard Overview</span>
+            <button class="btn btn-primary btn-sm" id="refreshDashboardButton" type="button">Refresh Dashboard</button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card pastel-blue">
+                <div class="stat-icon">💰</div>
+                <h6>Total Revenue</h6>
+                <h2 id="totalRevenue">₹0</h2>
+                <p>Overall sales revenue</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card pastel-lavender">
+                <div class="stat-icon">🛒</div>
+                <h6>Total Orders</h6>
+                <h2 id="totalOrders">0</h2>
+                <p>Total sales transactions</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card pastel-mint">
+                <div class="stat-icon">📊</div>
+                <h6>Average Order Value</h6>
+                <h2 id="averageOrderValue">₹0</h2>
+                <p>Average revenue per order</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card pastel-peach">
+                <div class="stat-icon">📈</div>
+                <h6>Sales Growth</h6>
+                <h2 id="salesGrowth">--</h2>
+                <p>Growth compared with previous period</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Revenue and Sales Charts -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <h5>Revenue Overview</h5>
+                    <p>Monthly revenue performance</p>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="monthlyRevenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <h5>Sales Distribution</h5>
+                    <p>Sales performance breakdown</p>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="salesDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sales Trends and Top Products -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-7">
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <h5>Sales Trends</h5>
+                    <p>Daily sales activity</p>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <h5>Top Selling Products</h5>
+                    <p>Products with the highest sales</p>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="chart-card mb-4">
+
+        <h5 class="mb-3">Quick Access</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-3">
+                <a href="/sales-page" class="quick-link">
+                    🛒 Manage Sales
+                </a>
+            </div>
+
+            <div class="col-md-3">
+                <a href="/analytics-page" class="quick-link">
+                    📊 Sales Analytics
+                </a>
+            </div>
+
+            <div class="col-md-3">
+                <a href="/performance-page" class="quick-link">
+                    👥 Team Performance
+                </a>
+            </div>
+
+            <div class="col-md-3">
+                <a href="/forecast-page" class="quick-link">
+                    🔮 Sales Forecast
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/charts.js') }}"></script>
+<script src="{{ url_for('static', path='/js/dashboard.js') }}"></script>
+{% endblock %}
+
+</body>
+</html>

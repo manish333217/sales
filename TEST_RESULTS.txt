@@ -1,0 +1,37 @@
+Sales Analytics Dashboard - Verification Results
+================================================
+
+Automated API tests
+-------------------
+Command: python -m pytest -q
+Result: 51 passed, 217 deprecation warnings
+Database: isolated in-memory SQLite
+MySQL database: not used or modified by automated tests
+Coverage: page rendering, sales CRUD, sale-form options, revenue, analytics,
+performance, forecasting, PDF/Excel report exports, custom dashboards and WebSocket.
+
+Frontend browser interaction smoke test
+----------------------------------------
+Environment: headless Chromium; rendered project HTML and project JavaScript;
+mocked HTTP and WebSocket responses (not the user's live MySQL server).
+Result: 9 feature-page groups passed.
+Checked: sales dropdown loading, create-and-visible, edit/recalculate, delete;
+dashboard KPI and refresh; revenue period/date filter; analytics filter;
+performance month/year filter; forecast generate/save; PDF/Excel download actions;
+custom-dashboard preview/save/activate/search/delete; real-time connect/send/
+clear/disconnect.
+
+Static checks
+-------------
+Python compile check: passed
+JavaScript syntax checks: passed for main.js, dashboard.js, realtime.js,
+and charts.js
+Requirements file: checked for literal escaped-newline corruption
+CSS file: unchanged from the supplied project
+Private .env file: not included
+
+Limitations
+-----------
+A live test against the user's Windows MySQL service and credentials was not
+run from this environment. Copy the existing local .env file into the newly
+extracted project folder and confirm the local MySQL connection there.

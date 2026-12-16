@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Revenue Dashboard | Sales Analytics</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='/css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container-fluid">
+
+        <a class="navbar-brand fw-bold" href="/">
+            Sales Analytics
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sales-page">Sales</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/revenue-page">Revenue</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analytics-page">Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="/performance-page">Performance</a></li>
+                <li class="nav-item"><a class="nav-link" href="/forecast-page">Forecast</a></li>
+                <li class="nav-item"><a class="nav-link" href="/reports-page">Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="/custom-dashboard-page">Custom Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/realtime-page">Real-Time</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container-fluid py-4">
+
+    <!-- Page Heading -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="dashboard-title">Revenue Dashboard</h1>
+            <p class="dashboard-subtitle">
+                Track daily, monthly and yearly revenue performance.
+            </p>
+        </div>
+
+        <div class="col-md-4 text-md-end">
+            <button class="btn btn-primary" id="refreshRevenueButton"
+                    type="button">
+                Refresh Revenue
+            </button>
+        </div>
+    </div>
+
+    <!-- Revenue Summary Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card pastel-blue">
+                <div class="stat-icon">💰</div>
+                <h6>Total Revenue</h6>
+                <h2 id="totalRevenue">₹0</h2>
+                <p>Overall generated revenue</p>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card pastel-lavender">
+                <div class="stat-icon">🛒</div>
+                <h6>Total Orders</h6>
+                <h2 id="totalOrders">0</h2>
+                <p>Total completed transactions</p>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card pastel-mint">
+                <div class="stat-icon">📊</div>
+                <h6>Average Order Value</h6>
+                <h2 id="averageOrderValue">₹0</h2>
+                <p>Average revenue per order</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Revenue Period Filter -->
+    <div class="chart-card mb-4">
+
+        <h5 class="mb-3">Revenue Period Filter</h5>
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-3">
+                <label for="revenuePeriod" class="form-label">
+                    Revenue View
+                </label>
+                <select class="form-select" id="revenuePeriod">
+                    <option value="daily">Daily Revenue</option>
+                    <option value="monthly">Monthly Revenue</option>
+                    <option value="yearly">Yearly Revenue</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="revenueStartDate" class="form-label">
+                    Start Date
+                </label>
+                <input type="date" class="form-control"
+                       id="revenueStartDate">
+            </div>
+
+            <div class="col-md-3">
+                <label for="revenueEndDate" class="form-label">
+                    End Date
+                </label>
+                <input type="date" class="form-control"
+                       id="revenueEndDate">
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100"
+                        id="applyRevenueFilter" type="button">
+                    Apply Filter
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Daily Revenue Chart -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+            <div class="chart-card">
+
+                <h5>Revenue Performance</h5>
+                <p class="dashboard-subtitle">
+                    Revenue changes over the selected period.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="revenueTrendChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="chart-card">
+
+                <h5>Revenue Distribution</h5>
+                <p class="dashboard-subtitle">
+                    Revenue overview.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="revenueDistributionChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Monthly and Yearly Revenue -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="chart-card">
+
+                <h5>Monthly Revenue</h5>
+
+                <div class="chart-container">
+                    <canvas id="monthlyRevenueChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="chart-card">
+
+                <h5>Yearly Revenue</h5>
+
+                <div class="chart-container">
+                    <canvas id="yearlyRevenueChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Revenue Details Table -->
+    <div class="chart-card mb-4">
+
+        <h5 class="mb-3">Revenue Details</h5>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date / Period</th>
+                        <th>Total Orders</th>
+                        <th>Total Revenue</th>
+                        <th>Average Order Value</th>
+                    </tr>
+                </thead>
+
+                <tbody id="revenueTableBody">
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Revenue data will appear here.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="app-footer text-center py-3">
+    <p class="mb-0">
+        © 2026 Sales Analytics Dashboard |
+        Python Full Stack Internship Project
+    </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ url_for('static', path='/js/main.js') }}"></script>
+
+</body>
+</html>

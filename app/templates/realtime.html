@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Monitoring | Sales Analytics</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: skyblue;
+            color: #203A63;
+            font-family: Arial, sans-serif;
+        }
+
+        .app-navbar {
+            background: #203A63;
+        }
+
+        .app-navbar .navbar-brand,
+        .app-navbar .nav-link {
+            color: salmon;
+        }
+
+        .page-header {
+            background: linear-gradient(120deg, #B9DEFF, pink);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .panel-card {
+            background: #DCEEFF;
+            border: 1px solid #B9DEFF;
+            border-radius: 16px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 4px 12px rgba(32, 58, 99, 0.06);
+        }
+
+        .panel-mint {
+            background: #C8F0DF;
+            border-color: #A7DFC5;
+        }
+
+        .panel-lavender {
+            background: #E9E3FF;
+            border-color: #D5C9FF;
+        }
+
+        .panel-peach {
+            background: #FFDCCB;
+            border-color: #F7C5AD;
+        }
+
+        .panel-pink {
+            background: #F9DCE9;
+            border-color: #F0C3D5;
+        }
+
+        .metric-value {
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .connection-indicator {
+            width: 11px;
+            height: 11px;
+            display: inline-block;
+            border-radius: 50%;
+            background: #E59A32;
+            margin-right: 7px;
+        }
+
+        .connection-indicator.connected {
+            background: #249B69;
+        }
+
+        .connection-indicator.disconnected {
+            background: #D9534F;
+        }
+
+        .activity-list {
+            max-height: 390px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            background: #E9E3FF;
+            border-radius: 10px;
+            padding: 13px;
+            margin-bottom: 10px;
+            border-left: 4px solid #559BD8;
+        }
+
+        .event-log {
+            background: #203A63;
+            color: #DCEEFF;
+            border-radius: 12px;
+            padding: 16px;
+            height: 260px;
+            overflow-y: auto;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+        }
+
+        .event-log p {
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background: #F5F2FF;
+            border: 1px solid #C9C1E8;
+            color: #203A63;
+        }
+
+        .btn-primary {
+            background: #559BD8;
+            border-color: #559BD8;
+        }
+
+        .btn-primary:hover {
+            background: #347FBF;
+            border-color: #347FBF;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        footer {
+            background: #203A63;
+            color: #ffffff;
+            padding: 18px;
+            margin-top: 40px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav class="navbar navbar-expand-lg app-navbar navbar-dark">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="/dashboard">
+            <i class="bi bi-graph-up-arrow"></i> Sales Analytics
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sales-page">Sales</a></li>
+                <li class="nav-item"><a class="nav-link" href="/revenue-page">Revenue</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analytics-page">Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="/performance-page">Performance</a></li>
+                <li class="nav-item"><a class="nav-link" href="/forecast-page">Forecast</a></li>
+                <li class="nav-item"><a class="nav-link" href="/reports-page">Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="/custom-dashboard-page">Custom Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/realtime-page">Real-time</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container-fluid px-4 py-4">
+
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-broadcast"></i> Real-Time Sales Monitoring
+                </h2>
+                <p class="mb-0">
+                    Monitor incoming sales events and live dashboard activity.
+                </p>
+            </div>
+
+            <div>
+                <span class="badge bg-warning text-dark fs-6" id="connectionStatus">
+                    <span class="connection-indicator" id="connectionIndicator"></span>
+                    Disconnected
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONNECTION CONTROLS -->
+    <section class="panel-card panel-lavender mb-4">
+        <div class="row align-items-end g-3">
+            <div class="col-lg-7">
+                <label for="websocketUrl" class="form-label fw-semibold">
+                    WebSocket Server URL
+                </label>
+                <input type="text" class="form-control" id="websocketUrl"
+                       placeholder="ws://localhost:8000/ws/realtime">
+                <small class="text-muted">
+                    Default endpoint: /ws/realtime
+                </small>
+            </div>
+
+            <div class="col-lg-5 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" id="connectButton">
+                    <i class="bi bi-plug"></i> Connect
+                </button>
+
+                <button class="btn btn-outline-primary" id="disconnectButton" disabled>
+                    <i class="bi bi-x-circle"></i> Disconnect
+                </button>
+
+                <button class="btn btn-outline-primary" id="clearLogsButton">
+                    <i class="bi bi-trash"></i> Clear Logs
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <span class="text-muted">Last message received:</span>
+            <strong id="lastMessageTime">Not received yet</strong>
+        </div>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="panel-card panel-mint">
+                <i class="bi bi-currency-rupee fs-3"></i>
+                <div class="metric-value" id="liveRevenue">₹0.00</div>
+                <div class="fw-semibold">Live Revenue Received</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="panel-card panel-peach">
+                <i class="bi bi-cart-check fs-3"></i>
+                <div class="metric-value" id="liveSalesCount">0</div>
+                <div class="fw-semibold">Live Sales Events</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="panel-card panel-pink">
+                <i class="bi bi-activity fs-3"></i>
+                <div class="metric-value" id="liveEventCount">0</div>
+                <div class="fw-semibold">Total Events Received</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="panel-card panel-lavender">
+                <i class="bi bi-clock-history fs-3"></i>
+                <div class="metric-value" id="connectionDuration">00:00</div>
+                <div class="fw-semibold">Connection Duration</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LIVE ACTIVITY AND CHART -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-5">
+            <section class="panel-card panel-mint">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-lightning-charge"></i> Live Sales Activity
+                </h5>
+
+                <div class="activity-list" id="liveActivityList">
+                    <p class="text-muted mb-0" id="noActivityMessage">
+                        Waiting for incoming WebSocket events...
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-7">
+            <section class="panel-card panel-lavender">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-graph-up"></i> Live Revenue Activity
+                </h5>
+
+                <div class="chart-container">
+                    <canvas id="liveRevenueChart"></canvas>
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- EVENT LOG -->
+    <section class="panel-card panel-peach mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-terminal"></i> WebSocket Event Log
+            </h5>
+
+            <span class="badge bg-primary" id="logCount">0 Events</span>
+        </div>
+
+        <div class="event-log" id="eventLog">
+            <p>[SYSTEM] Real-time monitoring page loaded.</p>
+            <p>[SYSTEM] Connect to the WebSocket server to receive events.</p>
+        </div>
+    </section>
+
+    <!-- TEST EVENT -->
+    <section class="panel-card panel-pink">
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-send"></i> Send Test Event
+        </h5>
+
+        <p class="text-muted">
+            Send a test message through the active WebSocket connection.
+        </p>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label for="testMessage" class="form-label fw-semibold">
+                    Test Message
+                </label>
+                <input type="text" class="form-control" id="testMessage"
+                       value="Hello from Sales Analytics Dashboard">
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" id="sendTestButton" disabled>
+                    <i class="bi bi-send"></i> Send Message
+                </button>
+            </div>
+        </div>
+
+        <div id="testMessageStatus" class="mt-3"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p class="mb-0">
+        © 2026 Sales Analytics Dashboard | Python Full Stack Internship Project
+    </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/realtime.js"></script>
+
+</body>
+</html>
